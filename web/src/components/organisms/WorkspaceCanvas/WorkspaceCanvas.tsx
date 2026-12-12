@@ -283,6 +283,16 @@ export function WorkspaceCanvas({
 
   const boardActivo = boards.find((board) => board.id === boardActivoId) ?? boards[0] ?? null;
 
+  /* El id de un tablero recién creado llega antes que la lista revalidada: se abre cuando
+     aparece en ella. Elegirlo antes lo desharía el efecto de arriba. */
+  const [porAbrir, setPorAbrir] = useState<string | null>(null);
+  useEffect(() => {
+    if (!porAbrir || !boards.some((board) => board.id === porAbrir)) return;
+    setDocumentoActivoId(null);
+    setBoardActivoId(porAbrir);
+    setPorAbrir(null);
+  }, [boards, porAbrir]);
+
   /**
    * La vista del tablero —Kanban, Calendario o Tabla—. Como `?mias=1` y la
    * pestaña, el estado de partida llega de la URL (`?vista=`), pero a partir de
@@ -335,7 +345,7 @@ export function WorkspaceCanvas({
      para el nombre del tablero, diciendo por separado lo que aquí se lee de un
      tirón —«Diseño / Sprint 4»—. */
   const barraDelTablero = (
-    <div className="flex min-w-0 flex-1 items-center gap-1 ">
+    <div className="flex min-w-0 flex-1 items-center gap-1 sm:flex-auto sm:flex-wrap">
       <WorkspacePicker
         compacto
         projectId={projectId}
@@ -362,7 +372,12 @@ export function WorkspaceCanvas({
       )}
 
       {activeWorkspace && !deDocumentos && canManage && (
-        <CreateBoardButton compacto workspaceId={activeWorkspace.id} projectId={projectId} />
+        <CreateBoardButton
+          compacto
+          workspaceId={activeWorkspace.id}
+          projectId={projectId}
+          onCreado={setPorAbrir}
+        />
       )}
 
       {activeWorkspace && deDocumentos && (

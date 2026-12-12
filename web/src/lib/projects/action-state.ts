@@ -50,6 +50,8 @@ export const WORKSPACE_INITIAL_STATE: WorkspaceState = {
 export interface BoardState {
   error: string | null;
   savedName: string | null;
+  /** El tablero recién creado; solo lo rellena la creación. */
+  createdId?: string;
 }
 
 export const BOARD_INITIAL_STATE: BoardState = { error: null, savedName: null };

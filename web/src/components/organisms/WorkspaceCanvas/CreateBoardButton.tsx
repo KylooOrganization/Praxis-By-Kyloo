@@ -20,6 +20,8 @@ export interface CreateBoardButtonProps {
    * en el `title` y en el `aria-label`.
    */
   compacto?: boolean;
+  /** Recibe el tablero recién creado, para abrirlo: sin eso no se nota que se creó. */
+  onCreado?: (boardId: string) => void;
 }
 
 /** Añade un tablero dentro del espacio abierto. */
@@ -27,6 +29,7 @@ export function CreateBoardButton({
   workspaceId,
   projectId,
   compacto = false,
+  onCreado,
 }: CreateBoardButtonProps) {
   const isDesktop = useMediaQuery('(min-width: 640px)');
   const [open, setOpen] = useState(false);
@@ -36,14 +39,20 @@ export function CreateBoardButton({
   const [touched, setTouched] = useState(false);
   const nameId = useId();
   const clientError = validateBoard(name);
+  /* El error del servidor habla del nombre que se envió: al corregirlo, desaparece. */
+  const [enviado, setEnviado] = useState<string | null>(null);
+  const serverError = enviado === name ? state.error : null;
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
+    if (state.createdId) onCreado?.(state.createdId);
     if (state.savedName) {
       setOpen(false);
       setName('');
       setTouched(false);
     }
+    // `onCreado` cambia en cada render: solo interesa el resultado nuevo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
   useEffect(() => {
@@ -107,8 +116,9 @@ export function CreateBoardButton({
           onSubmit={(event) => {
             setTouched(true);
             if (clientError || name.trim().length < 2) event.preventDefault();
+            else setEnviado(name);
           }}
-          className="flex h-9 items-center gap-1 rounded-xl border border-white/10 bg-surface pl-3 pr-1.5 transition-colors focus-within:border-primary"
+          className="flex min-h-9 shrink-0 flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-surface pl-3 pr-1.5 transition-colors focus-within:border-primary"
         >
           <input type="hidden" name="workspaceId" value={workspaceId} />
           <input type="hidden" name="projectId" value={projectId} />
@@ -164,6 +174,11 @@ export function CreateBoardButton({
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
+          {serverError && (
+            <p role="alert" className="whitespace-nowrap px-1 font-sans text-xs text-error">
+              {serverError}
+            </p>
+          )}
         </form>
       ) : (
         <Dialog
@@ -179,6 +194,7 @@ export function CreateBoardButton({
             onSubmit={(event) => {
               setTouched(true);
               if (clientError) event.preventDefault();
+              else setEnviado(name);
             }}
             className="flex flex-col gap-4"
           >
@@ -199,7 +215,7 @@ export function CreateBoardButton({
               fullWidth
             />
 
-            {state.error && (
+            {serverError && (
               <p
                 role="alert"
                 className="rounded-lg border px-3 py-2 font-sans text-sm text-error"
@@ -208,7 +224,7 @@ export function CreateBoardButton({
                   borderColor: alpha(colors.error, 30),
                 }}
               >
-                {state.error}
+                {serverError}
               </p>
             )}
 

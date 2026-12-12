@@ -44,7 +44,7 @@ export function DocumentTabs({
     <div
       role="tablist"
       aria-label="Documentos del espacio"
-      className="scrollbar-none flex min-w-0 shrink items-center gap-0.5 overflow-x-auto"
+      className="scrollbar-none flex min-w-0 shrink items-center gap-0.5 overflow-x-auto sm:flex-wrap sm:overflow-visible"
     >
       {documentos.map((doc) => {
         const activo = doc.id === activeId;
@@ -116,6 +116,12 @@ export function DocumentTabs({
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m7-7H5" />
           </svg>
         </button>
+      )}
+
+      {estado.error && (
+        <p role="alert" className="px-1 font-sans text-xs text-error">
+          {estado.error}
+        </p>
       )}
     </div>
   );
