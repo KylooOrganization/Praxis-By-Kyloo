@@ -1,0 +1,18 @@
+[package]
+name = "praxis-oidc"
+description = "Reusable OIDC client for Kyloo Accounts and Google: PKCE, id_token verification via JWKS, userinfo."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+urlencoding = "2"
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+jsonwebtoken.workspace = true
+tokio.workspace = true
+thiserror.workspace = true
+sha2.workspace = true
+rand.workspace = true
+base64.workspace = true

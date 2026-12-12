@@ -1,0 +1,229 @@
+/* ============================================================
+   Paleta monocromática de marca — Kyloo/Praxis
+
+   Beige/negro, medida sobre el proyecto real de Kyloo (kyloo-design/
+   SKILL.md §2). Nació en la landing pública (`web`) y ahora la
+   comparte cualquier zona que necesite una superficie con el mismo aspecto
+   fijo, sin selector de tema, con zonas claras y oscuras alternando como
+   hace Kyloo para separar tramos de una página — la landing en sí, y el
+   panel de acceso de `auth-front` (ver `AuthPanel`).
+
+   `.landing` es oscuro por defecto; `.landing-light` redefine las mismas
+   variables dentro de la sección que lo lleve — el mismo patrón que
+   `.theme-light` en el sitio de Kyloo, en cascada normal de CSS.
+
+   Cada bloque hace DOS cosas a la vez:
+   1. Declara los siete tokens `--l-*`, que consumen los componentes propios
+      de este sistema (Reveal, RollCta, las filas con raya punteada…).
+   2. Sobrescribe los tokens del tema general (`--color-*`, `--radius-*`,
+      de `theme.css`) para que los átomos normales — `Input`, `Button`,
+      cualquier cosa que use `bg-surface`/`text-text-primary`/`rounded-lg` —
+      caigan en monocromo sin que su código sepa que existe esta paleta. Es
+      el mismo truco que usa `theme.css` para `:root[data-theme="light"]`:
+      redefinir la variable en un selector más específico, no tocar la
+      utilidad que la consume.
+   ============================================================ */
+.landing {
+  --l-bg: #080807;
+  --l-fg: #e8e8e3;
+  --l-fg-muted: #938f8a;
+  --l-card: #181715;
+  --l-border: #393632;
+  --l-primary: #e8e8e3;
+  --l-primary-foreground: #080807;
+
+  /**
+   * El único color de la landing, y existe para atar dos superficies.
+   *
+   * Es `--color-primary` de la aplicación (`theme.css`), literal. Hasta ahora
+   * la landing no compartía **ni un color** con el producto: quien salía del
+   * registro pasaba de un mundo beige y negro a uno con un morado de marca que
+   * no había visto en ninguna parte. El acento es lo que hace que las dos
+   * lecturas se reconozcan.
+   *
+   * ⚠️ **Con cuentagotas, y está contado.** Va en cinco sitios —el wordmark de
+   * la barra, el botón principal, el punto que abre cada eyebrow, el número de
+   * una fila al recorrerla y las dos cursivas del titular— y en ninguno más.
+   * Generalizarlo lo convierte en decoración y se lleva por delante el criterio
+   * monocromo de `kyloo-design/SKILL.md` §1, que es el que sostiene el resto de
+   * la página.
+   *
+   * El titular es el caso que el propio §1 ya contemplaba: «una sola excepción
+   * de color, y es la marca — es identidad, no decoración». Ahí describía un
+   * gris apagado; ahora esa excepción se cobra en índigo, que es lo que la ata
+   * al producto.
+   *
+   * ⚠️ **Y NO se cuela en los tokens `--color-*` de abajo.** Esos son el
+   * puente por el que los átomos genéricos caen en monocromo dentro de una
+   * zona; meter el morado ahí teñiría cualquier `Button` que pase por aquí
+   * —incluido el panel de acceso— sin que su código lo pidiera.
+   */
+  --l-accent: #6c63ff;
+  --l-accent-foreground: #ffffff;
+
+  /**
+   * Los dos extremos del degradado del titular. Ver `DEGRADADO_DE_MARCA` en
+   * `LandingHero`.
+   *
+   * ⚠️ **Los dos pasan el contraste sobre el fondo, y por eso son estos.**
+   * Un «desvanecido» tira a apagar el final del degradado, y sobre `#080807`
+   * eso se sale de norma enseguida: un `#4a43b8` —que parecía el remate
+   * natural— se queda en **2,4:1**, por debajo del 3:1 que pide un titular
+   * grande. Estos dan 7,8:1 el claro y 3,5:1 el oscuro. Si alguien los
+   * retoca, que vuelva a medirlos: el degradado seguirá viéndose bonito
+   * mientras deja de leerse.
+   */
+  --l-accent-bright: #9d97ff;
+  --l-accent-deep: #5b52e0;
+
+  --color-background: var(--l-bg);
+  --color-surface: var(--l-card);
+  --color-surface-elevated: #221f1c;
+  --color-overlay: #050504;
+
+  --color-primary: var(--l-primary);
+  --color-primary-hover: #c9c9c2;
+  --color-primary-muted: rgba(232, 232, 227, 0.12);
+  --color-primary-foreground: var(--l-primary-foreground);
+
+  --color-text-primary: var(--l-fg);
+  --color-text-secondary: var(--l-fg-muted);
+  --color-text-disabled: #5c5850;
+  --color-text-inverse: var(--l-bg);
+
+  --color-border: var(--l-border);
+  --color-border-subtle: #262421;
+  --color-border-strong: #4f4b45;
+
+  /* Los cuatro estados semánticos, fijos aquí y no heredados de
+     `:root[data-theme]` — la landing y `AuthPanel` no dependen de la
+     cookie `praxis_theme`, así que un error/aviso tampoco debería: si el
+     visitante tuviera esa cookie en oscuro, `--color-error` heredado
+     seguiría siendo el tono pensado para fondo oscuro, aunque la landing
+     ya sea siempre oscura de por sí — aquí queda explícito en vez de
+     confiar en que coincida por casualidad. Mismos valores que
+     `theme.css` usa para su tema oscuro. */
+  --color-success: #4ade80;
+  --color-success-muted: rgba(74, 222, 128, 0.12);
+  --color-warning: #fbbf24;
+  --color-warning-muted: rgba(251, 191, 36, 0.12);
+  --color-error: #f87171;
+  --color-error-muted: rgba(248, 113, 113, 0.12);
+  --color-info: #60a5fa;
+  --color-info-muted: rgba(96, 165, 250, 0.12);
+
+  /* `font-display` es Redaction 50 en el resto de la app (theme.css); aquí
+     pasa a Fraunces, la voz de titular de la landing, para que un molde
+     genérico como `AuthForm` —que usa la clase `font-display` sin saber
+     nada de esto— herede el registro editorial sin tocar su código. */
+  --font-display: var(--font-fraunces, Georgia), Georgia, serif;
+
+  /* El único radio del sistema — nada de píldoras ni esquinas muy
+     redondeadas, ni siquiera en un <Input> genérico que llegue con
+     `rounded-lg` de fábrica. */
+  --radius-sm: 0.35rem;
+  --radius-md: 0.35rem;
+  --radius-lg: 0.35rem;
+  --radius-xl: 0.35rem;
+  --radius-2xl: 0.35rem;
+}
+
+/* Variante fría — mismo mecanismo que `.landing-light`, tonos distintos.
+   El beige cálido (`--l-bg: #e8e8e3`) es el de las secciones editoriales de
+   la landing, con texto y rayas punteadas apoyándolo; en una superficie de
+   formulario sin ese apoyo se lee como un blanco sucio. `.cold` va SIEMPRE
+   junto a `.landing-light` (nunca sola) y sube de especificidad para pisar
+   los mismos tokens con un blanco de verdad y grises neutros — sin el
+   matiz cálido. Úsala en cualquier superficie de formulario o utilitaria
+   que necesite el lenguaje monocromo sin la calidez editorial: por ahora,
+   solo `AuthPanel`. */
+.landing-light.cold {
+  --l-bg: #ffffff;
+  --l-fg: #101114;
+  --l-fg-muted: #6b7280;
+  --l-card: #f4f5f7;
+  --l-border: #e5e7eb;
+  --l-primary: #101114;
+  --l-primary-foreground: #ffffff;
+
+  --color-background: var(--l-bg);
+  --color-surface: var(--l-card);
+  --color-surface-elevated: #eceef1;
+  --color-overlay: var(--l-fg);
+
+  --color-primary: var(--l-primary);
+  --color-primary-hover: #2b2d33;
+  --color-primary-muted: rgba(16, 17, 20, 0.06);
+  --color-primary-foreground: var(--l-primary-foreground);
+
+  --color-text-primary: var(--l-fg);
+  --color-text-secondary: var(--l-fg-muted);
+  --color-text-disabled: #a4a9b2;
+  --color-text-inverse: var(--l-bg);
+
+  --color-border: var(--l-border);
+  --color-border-subtle: #eef0f2;
+  --color-border-strong: #cfd3d9;
+}
+
+.landing-light {
+  --l-bg: #e8e8e3;
+  --l-fg: #080807;
+  --l-fg-muted: #6b645c;
+  --l-card: #ddddd5;
+  --l-border: #bfbfb1;
+  --l-primary: #080807;
+  --l-primary-foreground: #e8e8e3;
+
+  /* ⚠️ **El morado de la zona clara es el del tema claro de la app**
+     (`#5b52e0`), no el de la oscura. El `#6c63ff` está calibrado contra un
+     fondo casi negro; sobre el beige `#e8e8e3` se queda en 3,6:1 y un texto
+     pequeño deja de leerse. Es el mismo par que ya mantiene `theme.css` entre
+     su claro y su oscuro, y por el mismo motivo. */
+  --l-accent: #5b52e0;
+  --l-accent-foreground: #ffffff;
+
+  /* Los mismos dos extremos, girados para fondo claro: aquí el que tiene que
+     pasar el contraste es el **claro** del par, así que el degradado va de un
+     índigo medio a uno profundo en vez de al revés. */
+  --l-accent-bright: #7d76ea;
+  --l-accent-deep: #3b33a3;
+
+  --color-background: var(--l-bg);
+  --color-surface: var(--l-card);
+  --color-surface-elevated: #d2d2c8;
+  --color-overlay: var(--l-fg);
+
+  --color-primary: var(--l-primary);
+  --color-primary-hover: #2b2926;
+  --color-primary-muted: rgba(8, 8, 7, 0.08);
+  --color-primary-foreground: var(--l-primary-foreground);
+
+  --color-text-primary: var(--l-fg);
+  --color-text-secondary: var(--l-fg-muted);
+  --color-text-disabled: #a19a8e;
+  --color-text-inverse: var(--l-bg);
+
+  --color-border: var(--l-border);
+  --color-border-subtle: #d5d5c9;
+  --color-border-strong: #9c9686;
+
+  /* Los cuatro estados, tuneados para fondo claro — los usa también
+     `.cold` (AuthPanel) por herencia, ver el comentario en `.landing`. */
+  --color-success: #15803d;
+  --color-success-muted: rgba(21, 128, 61, 0.1);
+  --color-warning: #a16207;
+  --color-warning-muted: rgba(161, 98, 7, 0.1);
+  --color-error: #dc2626;
+  --color-error-muted: rgba(220, 38, 38, 0.1);
+  --color-info: #2563eb;
+  --color-info-muted: rgba(37, 99, 235, 0.1);
+
+  --font-display: var(--font-fraunces, Georgia), Georgia, serif;
+
+  --radius-sm: 0.35rem;
+  --radius-md: 0.35rem;
+  --radius-lg: 0.35rem;
+  --radius-xl: 0.35rem;
+  --radius-2xl: 0.35rem;
+}
