@@ -21,6 +21,7 @@ interface OrganizationSummary {
   role: 'owner' | 'admin' | 'member';
   iconKey: string | null;
   color: string | null;
+  imageUrl: string | null;
   memberCount: number;
 }
 
@@ -104,7 +105,7 @@ export default async function TeamPage({
             ajustes={
               <Seccion
                 titulo="Identidad de la organización"
-                entradilla="El nombre, el icono y el color con que se ve en la barra lateral."
+                entradilla="El nombre, la imagen, el icono y el color con que se ve en la barra lateral."
               >
                 <div className="max-w-xl">
                   <OrgIdentityForm
@@ -112,6 +113,7 @@ export default async function TeamPage({
                     initialName={org.name}
                     initialIconKey={org.iconKey}
                     initialColor={org.color}
+                    initialImageUrl={org.imageUrl ?? null}
                     puedeEditar={puedeEditar}
                   />
                 </div>
