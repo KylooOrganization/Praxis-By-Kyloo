@@ -205,6 +205,10 @@ export function ArticuloDeAyuda({ articulo }: { articulo: Articulo }) {
         {articulo.irA && (
           <Link
             href={articulo.irA.href}
+            /* Fuera de Praxis (Kyloo Accounts) se abre aparte: no se pierde la ayuda. */
+            {...(articulo.irA.href.startsWith('https://')
+              ? { target: '_blank', rel: 'noopener' }
+              : {})}
             className="mt-1 inline-flex w-fit items-center rounded-full bg-primary px-4 py-2 font-sans text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             {articulo.irA.etiqueta}
