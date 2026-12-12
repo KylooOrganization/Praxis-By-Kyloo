@@ -225,7 +225,7 @@ export interface OrgDelSelector {
    */
   iconKey?: string | null;
   color?: string | null;
-  /** Imagen subida (ruta relativa al gateway). Gana al icono. */
+  /** Imagen subida, tal como la devuelve la API (`/api/…`). Gana al icono. */
   imageUrl?: string | null;
 }
 

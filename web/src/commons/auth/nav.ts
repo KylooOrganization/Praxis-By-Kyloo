@@ -84,6 +84,7 @@ async function cargarOrganizaciones(): Promise<OrgDelSelector[]> {
         role: string;
         iconKey: string | null;
         color: string | null;
+        imageUrl: string | null;
       }[]
     >('/organizations')
     .catch(() => []);
@@ -94,6 +95,7 @@ async function cargarOrganizaciones(): Promise<OrgDelSelector[]> {
     soyDueno: o.role === 'owner',
     iconKey: o.iconKey,
     color: o.color,
+    imageUrl: o.imageUrl,
   }));
 }
 
