@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+/* Tokens, base y @source hacia commons — fuente de verdad compartida.
+   Ver apps/frontend/commons/styles/theme.css */
+@import "../commons/styles/theme.css";
+
+/* La paleta monocromática de marca (.landing/.landing-light) — compartida
+   con auth-front, ver el comentario en el propio archivo. */
+@import "../commons/styles/landing-theme.css";
+
+/* Solo el código de esta zona: los de commons vienen en theme.css */
+@source "../**/*.tsx";
+
+/* Sin barra de scroll visible — el shell solo sirve la landing pública y
+   `not-found.tsx`, así que esto es efectivamente "sin scrollbar en la
+   landing", no una regla de toda la aplicación. El scroll en sí sigue
+   funcionando (rueda, teclado, gestos táctiles, Lenis); solo desaparece el
+   indicador. */
+html {
+  scrollbar-width: none; /* Firefox */
+}
+html::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
+
+/* Redaction 50 — self-hosted. El shell no tiene basePath, así que sus assets
+   se sirven desde la raíz. */
+@font-face {
+  font-family: "Redaction 50";
+  src: url("/fonts/Redaction_50-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Redaction 50";
+  src: url("/fonts/Redaction_50-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Redaction 50";
+  src: url("/fonts/Redaction_50-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================================================
+   Animaciones de la landing
+   Se quedan aquí y no en theme.css: solo las usan los organismos
+   de esta zona (escenas de las cards). El sistema de reveal por scroll
+   (Reveal/Eyebrow/useInView) vive en commons/styles/theme.css porque es
+   una técnica reutilizable, no algo propio de esta zona.
+   ============================================================ */
+/* Inclinación al "arrastrar" una tarjeta entre columnas del Kanban.
+   Solo gira: el desplazamiento lo hace la transición de transform. */
+@keyframes kanban-tilt {
+  0% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: -5deg;
+  }
+  70% {
+    rotate: -3deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+@keyframes perm-activate {
+  0% {
+    background-color: #2a3045;
+  }
+  100% {
+    background-color: #4ade80;
+  }
+}
+@keyframes count-bar {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 73%;
+  }
+}
+@keyframes node-appear {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes log-appear {
+  0% {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes shimmer-move {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+/* ============================================================
+   Kanban: confirmación de guardado
+   No es de la landing —vive aquí porque globals.css es lo único
+   compartido por toda la zona— pero es del tablero, ver TaskCard.tsx.
+   ============================================================ */
+/* El brillo que cruza la tarjeta de arriba-izquierda a abajo-derecha, una
+   sola vez, al terminar de guardarse. `background-position` en diagonal
+   —no una animación de `transform`— porque así la banda de luz siempre mide
+   lo mismo que la tarjeta, sin importar su alto.
+   Lento y con una meseta en medio (no solo un pico) para que se lea como un
+   brillo que se desliza, no como un parpadeo: ver el `animation` en
+   TaskCard.tsx, que va con una curva de salida suave, no lineal. */
+@keyframes task-card-shine {
+  0% {
+    background-position: -160% -160%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    background-position: 160% 160%;
+    opacity: 0;
+  }
+}

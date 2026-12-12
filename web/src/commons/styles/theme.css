@@ -1,0 +1,1122 @@
+/* ============================================================
+   PRAXIS — tokens y base compartidos por todas las zonas
+   ============================================================
+
+   Fuente de verdad del design system. Antes este bloque se copiaba
+   íntegro en el globals.css de cada zona; con tres zonas ya eran ~780
+   líneas duplicadas que había que mantener en sync a mano.
+
+   Cada zona hace:
+
+     @import "tailwindcss";
+     @import "../../../commons/styles/theme.css";
+
+   y se queda solo con lo suyo: el @source de su propio src y los
+   @font-face, cuyas URL llevan el basePath de la zona y por eso no se
+   pueden compartir.
+
+   ⚠️ Los @source hacia commons viven AQUÍ, y sus rutas son relativas a
+   ESTE archivo (commons/styles/ → ../atoms/…). Tailwind v4 resuelve
+   @source contra el archivo que lo declara, no contra el de entrada.
+   Si un componente de commons aparece sin estilos, esto es lo primero
+   que hay que mirar: no da ningún error, la clase simplemente no se
+   genera. Ya nos pasó (ba94057).
+   ============================================================ */
+
+@source "../atoms/**/*.tsx";
+@source "../molecules/**/*.tsx";
+@source "../organisms/**/*.tsx";
+
+/* ⚠️ `@theme static`, no `@theme` a secas: por defecto Tailwind v4 solo emite
+   la variable CSS de un token cuando detecta una CLASE DE UTILIDAD literal que
+   la use (`text-info`, `bg-error-muted`…). Los tokens que solo se consumen vía
+   `colors.info` de `commons/tokens/colors.ts` —en un `style={{ background:
+   colors.info }}`, que es justo para lo que existe ese archivo— nunca generan
+   esa clase, así que Tailwind los recortaba del CSS final en silencio: la
+   variable no existía, `var(--color-info)` no resolvía a nada, y el punto de
+   color quedaba transparente. Pasó con `--color-info` y con las tres
+   `-muted` que ningún componente usa como clase (`success-muted`,
+   `warning-muted`, `info-muted`) — confirmado comparando qué tokens se sirven
+   con grep de sus clases (`bg-error-muted` sí aparece 3 veces; `bg-info` y
+   `bg-info-muted`, cero). `static` fuerza a Tailwind a emitir todas las
+   variables del bloque siempre, las use o no un `className`. */
+/* Tinta y papel del tema (ver `--color-white` más abajo). Oscuro por defecto. */
+:root {
+  --ink: #ffffff;
+  --paper: #000000;
+  color-scheme: dark;
+}
+
+@theme static {
+  /* 🎨 Paleta neutra (2026-10-02). Estos fondos, textos y bordes eran el azul
+     marino de la versión anterior y la paleta neutra solo existía bajo
+     `[data-tone="dark"]`: todo lo que no lo llevara —los diálogos, las páginas de
+     acceso, los modales por portal— salía azulado al lado de una barra gris.
+     Con el modo claro retirado no hay nada que justifique dos oscuros: los
+     valores de `[data-tone="dark"]` son ahora los de base. */
+  /* ── FONDOS ─────────────────────────────────────────────── */
+  --color-background: #0c0c0b; /* Fondo base de la app */
+  --color-surface: #191919; /* Cards, modales, panels */
+  --color-surface-elevated: #1c1c1b; /* Elevado sobre surface */
+  --color-overlay: #000000; /* Overlays, drawers */
+  /* Sombra hacia dentro del lienzo del tablero (BoardStrip): a diferencia de
+     overlay, que se queda oscuro en los dos temas porque es un scrim, esta sí
+     cambia — un hundido oscuro en tema claro se ve como suciedad, no como
+     profundidad. */
+  --color-canvas-shadow: #000000;
+
+  /* Las superficies que antes estaban a pelo como hexadecimales (`bg-[#202020]`…): una escala
+     con nombre para que el tema claro pueda darles otro valor. `surface` (#191919) es el lienzo y
+     las tarjetas; `surface-2`, el fondo de una columna del tablero; `surface-3`, lo que flota
+     (menús, popovers); `surface-sunken`, lo hundido (campos, pozos). */
+  --color-surface-2: #202020;
+  --color-surface-3: #252525;
+  --color-surface-sunken: #131312;
+
+  /* `white` y `black` de Tailwind son **la tinta y el papel** del tema, no los colores literales:
+     `text-white`, `bg-white/5` o `border-white/10` —más de mil usos escritos para un fondo oscuro—
+     son «el color del texto» y «un velo del color del texto». En claro la tinta es casi negra y
+     el papel, blanco, y todo eso se invierte solo. Lo que tiene que ser blanco de verdad
+     (un texto sobre un botón de color) usa `text-on-color`. */
+  --color-white: var(--ink);
+  --color-black: var(--paper);
+  --color-on-color: #ffffff;
+
+  /* ── MARCA / COLOR PRIMARIO ─────────────────────────────── */
+  --color-primary: #6c63ff; /* Botones, links activos, estados */
+  --color-primary-hover: #5a52d5; /* Hover de primary */
+  --color-primary-muted: rgba(108, 99, 255, 0.12); /* Fondo sutil primary */
+  --color-primary-foreground: #ffffff; /* Texto sobre primary */
+
+  /* ── LA CARA DE PRAX ────────────────────────────────────── */
+  /* Los rasgos del asistente: ojos y boca.
+     ⚠️ **No es `--color-primary-foreground`, aunque se pinten sobre primary.**
+     Ese token es para texto y se queda blanco en los dos temas, que es lo
+     correcto para una etiqueta dentro de un botón. La cara es otra cosa: sobre
+     la aplicación oscura, unos rasgos blancos sobre el morado son el punto más
+     brillante de la pantalla y la cara se lee antes que el mensaje que está
+     leyendo. Este sí gira con el tema. */
+  --color-prax-face: #0d0f14; /* Rasgos oscuros sobre la cara, en tema oscuro */
+
+  /* ── ACENTO SECUNDARIO ──────────────────────────────────── */
+  --color-accent: #d4a843; /* Badges, highlights, detalles premium */
+  --color-accent-hover: #b8902f; /* Hover de accent */
+  --color-accent-muted: rgba(212, 168, 67, 0.12); /* Fondo sutil accent */
+  --color-accent-foreground: #0d0f14; /* Texto sobre accent */
+
+  /* ── TEXTO ───────────────────────────────────────────────── */
+  --color-text-primary: #ffffff; /* Texto principal */
+  --color-text-secondary: rgba(255, 255, 255, 0.55); /* Texto secundario, placeholders */
+  --color-text-disabled: rgba(255, 255, 255, 0.38); /* Texto deshabilitado */
+  --color-text-inverse: #0d0f14; /* Texto sobre fondos claros */
+
+  /* ── BORDES ─────────────────────────────────────────────── */
+  --color-border: rgba(255, 255, 255, 0.12); /* Bordes normales */
+  --color-border-subtle: rgba(255, 255, 255, 0.07); /* Bordes muy sutiles */
+  --color-border-strong: rgba(255, 255, 255, 0.22); /* Bordes con énfasis */
+
+  /* ── ESTADOS / FEEDBACK ──────────────────────────────────── */
+  --color-success: #4ade80;
+  --color-success-muted: rgba(74, 222, 128, 0.12);
+  --color-warning: #fbbf24;
+  --color-warning-muted: rgba(251, 191, 36, 0.12);
+  --color-error: #f87171;
+  --color-error-muted: rgba(248, 113, 113, 0.12);
+  --color-info: #60a5fa;
+  --color-info-muted: rgba(96, 165, 250, 0.12);
+
+  /* ── SERIES DE GRÁFICO ───────────────────────────────────────
+     Seis tonos para distinguir categorías **que no tienen color propio**:
+     las porciones de una dona de etiquetas o de personas. Una columna del
+     tablero o una prioridad NO usan esto — traen el suyo, y el color tiene
+     que seguir a la entidad o el gráfico deja de leerse igual que el tablero.
+
+     ⚠️ **No son los colores de estado, y no se pueden sustituir por ellos.**
+     `success`, `warning` y `error` significan algo; reutilizarlos como
+     «serie 3» convierte una etiqueta cualquiera en una alarma.
+
+     Los seis valores están **medidos, no elegidos a ojo**: pasan la banda de
+     luminosidad, el suelo de croma, la separación bajo daltonismo (protan y
+     deutan, ΔE ≥ 8 en OKLab) y el contraste 3:1 contra la superficie, en los
+     **dos temas con los mismos hexadecimales** — por eso no se redefinen
+     abajo, al contrario que el resto. Si tocas uno, vuelve a medirlo: el
+     par que más se acerca es serie-2 ↔ serie-3, con ΔE 9,3 bajo protanopía.
+
+     El orden es fijo y **no se cicla**: a partir de la sexta categoría se
+     agrupa en «Otras», porque un séptimo tono generado ya no se distingue
+     de alguno de estos seis. */
+  --color-serie-1: #4a90d9;
+  --color-serie-2: #c07f22;
+  --color-serie-3: #0f9b76;
+  --color-serie-4: #a05fc4;
+  --color-serie-5: #c8543c;
+  --color-serie-6: #1b9ea6;
+
+  /* ── TIPOGRAFÍA ──────────────────────────────────────────── */
+  /* display  → titulos hero, nombre del producto, highlights grandes */
+  /* serif    → subtitulos de sección importantes, citas, detalles */
+  /* sans     → body, labels, navegacion, botones, todo lo demás    */
+  --font-display: "Redaction 50", "Georgia", "Times New Roman", serif;
+  /* Las variables --font-inter y --font-lora las define `next/font` en el
+     layout de cada zona. Llevan fallback DENTRO del var() a propósito: si una
+     zona se olvida de cargarlas, `var(--font-lora)` sin fallback invalida toda
+     la declaración y la tipografía se cae entera, en vez de degradar. */
+  --font-serif: var(--font-lora, Georgia), "Georgia", serif;
+  --font-sans: var(--font-inter, system-ui), system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+
+  /* ── RADIOS ──────────────────────────────────────────────── */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+}
+
+/* ============================================================
+   TEMA CLARO — mismas variables, otro valor.
+
+   El bloque `@theme` de arriba es el default (oscuro): sin `data-theme` en el
+   `<html>`, la app se ve exactamente igual que antes de que existiera esto.
+   Cada zona estampa `data-theme="light"` en el servidor —desde una cookie,
+   nunca desde `localStorage` a secas— para que no haya parpadeo al navegar
+   entre zonas ni al recargar.
+
+   `:root[data-theme='light']` no vive dentro de `@theme` a propósito: ese
+   bloque es sintaxis especial de Tailwind v4 para *declarar* tokens y generar
+   utilidades a partir de ellos, no para condicionarlos. Redefinir las mismas
+   variables en un selector normal, con más especificidad que el `:root` que
+   `@theme` genera, es lo que permite que las utilidades (`bg-background`,
+   `text-primary`, …) seleccionen el valor nuevo sin regenerar nada.
+
+   `--color-overlay` y los cuatro estados (`success/warning/error/info`) se
+   oscurecen un poco respecto al tema oscuro: ahí funcionan como sombra o como
+   texto sobre blanco, y el mismo tono pastel que se lee bien sobre
+   `#0d0f14` pierde casi todo el contraste sobre una superficie clara.
+   ============================================================ */
+/* Las superficies del panel de tarea (`TASK_PANEL_TOKENS`): un peldaño por encima del panel. No
+   van dentro de `@theme` porque no son utilidades, solo variables intermedias. */
+:root {
+  --task-panel-surface: #262626;
+  --task-panel-surface-elevated: #2c2c2b;
+}
+:root[data-theme="light"] {
+  --task-panel-surface: #ffffff;
+  --task-panel-surface-elevated: #ffffff;
+}
+
+/* El tema claro (2026-10-12). Misma estructura que el oscuro: neutro, sin tinte, con el morado
+   de marca. Lo que no está aquí lo hereda del oscuro. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ink: #202124;
+  --paper: #ffffff;
+
+  /* ── FONDOS ─────────────────────────────────────────────── */
+  --color-background: #f8f9fa;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f8f9fa;
+  --color-surface-2: #f1f3f4;
+  --color-surface-3: #ffffff;
+  --color-surface-sunken: #e8eaed;
+  --color-overlay: #000000;
+  --color-canvas-shadow: #ffffff;
+
+  /* ── MARCA / COLOR PRIMARIO ─────────────────────────────── */
+  --color-primary: #5b52e0;
+  --color-primary-hover: #4740bd;
+  --color-primary-muted: rgba(91, 82, 224, 0.1);
+  --color-primary-foreground: #ffffff;
+
+  /* ── LA CARA DE PRAX ────────────────────────────────────── */
+  --color-prax-face: #ffffff;
+
+  /* ── ACENTO SECUNDARIO ──────────────────────────────────── */
+  --color-accent: #93670f;
+  --color-accent-hover: #7a560c;
+  --color-accent-muted: rgba(147, 103, 15, 0.1);
+  --color-accent-foreground: #ffffff;
+
+  /* ── TEXTO ───────────────────────────────────────────────── */
+  --color-text-primary: #202124;
+  --color-text-secondary: #5f6368;
+  --color-text-disabled: #9aa0a6;
+  --color-text-inverse: #ffffff;
+
+  /* ── BORDES ─────────────────────────────────────────────── */
+  --color-border: #dadce0;
+  --color-border-subtle: #e8eaed;
+  --color-border-strong: #bdc1c6;
+
+  /* ── ESTADOS / FEEDBACK ──────────────────────────────────── */
+  --color-success: #15803d;
+  --color-success-muted: rgba(21, 128, 61, 0.1);
+  --color-warning: #a16207;
+  --color-warning-muted: rgba(161, 98, 7, 0.1);
+  --color-error: #dc2626;
+  --color-error-muted: rgba(220, 38, 38, 0.1);
+  --color-info: #2563eb;
+  --color-info-muted: rgba(37, 99, 235, 0.1);
+}
+
+/* ============================================================
+   REBRAND — subárbol en negro casi puro (`data-tone="dark"`)
+
+   El refrandeo de `projects-front` pinta algunas superficies —el diálogo de
+   tarea, para empezar— en paleta near-black, y **con independencia del tema**:
+   el rebrand no tiene variante clara (igual que el modal de «Nuevo proyecto»,
+   que lleva su `#0c0c0b` a pelo).
+
+   En vez de pasar un `tone` por cada componente de commons que cae dentro
+   (`Select`, `SelectorDeFecha`, `Input`, `Textarea`…), se redefinen los tokens
+   en el contenedor y **todo** lo que los consume hereda la paleta: las clases de
+   utilidad (`bg-surface` → `background: var(--color-surface)`) y también los
+   `style={{ background: colors.surfaceElevated }}` inline, que no son más que
+   `var(--color-surface-elevated)` (ver `commons/tokens/colors.ts`). `alpha()` es
+   `color-mix(... var(--color-x) ...)`, así que también resuelve contra el valor
+   nuevo.
+
+   Especificidad (0,1,0): empata con el `:root` que emite `@theme` y gana por
+   orden de fuente —va después—. Un `<html data-theme="light">` no le afecta:
+   `:root[data-theme="light"]` fija los tokens en el `<html>`, y este selector
+   los vuelve a fijar en el contenedor, que es donde de verdad se leen.
+   ============================================================ */
+/* `[data-tone="dark"]` ya no fuerza nada: los valores neutros de aquí abajo son los de base, y con
+   el tema claro un subárbol que se quedara oscuro rompería la pantalla. El atributo sigue en el
+   código por si vuelve a hacer falta. */
+[data-tone="dark"] {
+}
+
+/* ── BASE STYLES ──────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ⚠️ iOS, PWA instalada («Añadir a inicio»).
+   1) Al abrir, el WebView mide la ventana sin la zona del indicador de inicio
+      hasta el primer scroll, y por esa franja asoma el fondo del propio
+      WebView (negro). Pintar el `<html>` con el fondo del tema la disimula; el
+      armazón de la aplicación además se fija a toda la pantalla (AppShell).
+   2) Safari hace zoom al enfocar un campo con menos de 16 px y lo deja puesto
+      hasta que se pellizca. Sin capa (`@layer`) y con `!important` para ganarle
+      a las utilidades `text-sm`/`text-xs`. Solo en táctil: en escritorio no
+      cambia nada. */
+html {
+  background-color: var(--color-background);
+}
+
+/* En móvil el armazón pinta `surface`, no `background` (#191919 frente a #0c0c0b
+   en oscuro, #fff frente a #f8f9fa en claro). Cualquier borde que el armazón no
+   cubra —la zona segura bajo la barra de estado, el indicador de inicio, el
+   rebote del scroll— enseñaba el `html` en un tono distinto. Mismo token en los
+   tres sitios y desaparece. Solo bajo `md`: el escritorio no cambia (I1). */
+@media (max-width: 767px) {
+  html,
+  body {
+    background-color: var(--color-surface);
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+  textarea,
+  select,
+  [contenteditable="true"] {
+    font-size: 16px !important;
+  }
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tailwind v4 dejó de poner `cursor: pointer` en los botones: su preflight usa
+   el valor por defecto del navegador, que en <button> es `default`. Se repone
+   aquí una vez en lugar de recordar la clase en cada botón —que era justo lo
+   que se nos olvidaba— y se marca el deshabilitado como no permitido. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+label:has(> input[type="checkbox"]:not(:disabled)) {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Scrollbar personalizado */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}
+
+/* Selección de texto */
+/* ⚠️ Fondo opaco y texto del tema: con `primary-muted` (10-12 % de alfa) el
+   resaltado casi no se ve sobre blanco, y el texto en `primary` sobre ese velo
+   se pierde — al arrastrar sobre un elemento parece que el texto desaparece.
+   Windows pinta la selección tal cual; macOS la suaviza y por eso allí no se notaba. */
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 35%, var(--color-background));
+  color: var(--color-text-primary);
+}
+
+/* ============================================================
+   PRAXIS — Animation Keyframes
+   ============================================================ */
+
+/* Lo usa Sparkle desde commons/molecules/SectionHeader, así que viaja
+   con los tokens: si se quedara en una zona, el componente giraría allí
+   y en las demás no. */
+@keyframes sparkle-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.4);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    opacity: 0.5;
+  }
+}
+
+/* Tres estrellas que titilan por turnos, no una sola girando: la usa el
+   estado "Pensando" del asistente (AssistantChat). Cada estrella lleva su
+   propio `animation-delay` y tamaño para que no queden sincronizadas. */
+@keyframes sparkle-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate(1px, -2px) scale(1);
+    opacity: 1;
+  }
+}
+
+/* La entrada de los avisos en vivo (LiveNotices), desde el borde derecho.
+
+   Va con los tokens y no en una zona porque el organismo vive en commons: el
+   armazón privado lo monta en las cinco zonas, y una animación declarada en una
+   sola haría que el aviso se deslizara allí y apareciera de golpe en el resto.
+
+   Se desplaza y se desvanece a la vez: solo con opacidad no se entiende de dónde
+   viene, y solo con desplazamiento entra demasiado seco. */
+@keyframes entrar-desde-la-derecha {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-entrar-desde-la-derecha {
+  animation: entrar-desde-la-derecha 220ms ease-out;
+}
+
+/* Un panel que se despliega dentro de su sección, sin sacar un modal.
+
+   🔴 **Aquí había un agujero silencioso.** El primer sitio que quiso esto
+   —«Invitar persona», en Equipo— se escribió con `animate-in
+   slide-in-from-top-4 fade-in duration-300`, que son utilidades del plugin
+   `tailwindcss-animate`… **que este repositorio no tiene instalado**. Tailwind
+   no genera nada para una utilidad que no conoce y no avisa: el panel llevaba
+   meses apareciendo de golpe mientras el código decía que se deslizaba.
+
+   Se anima `grid-template-rows` de `0fr` a `1fr` y no `height`, que es lo que
+   permite abrir hasta el alto real del contenido sin medirlo en JavaScript ni
+   fijar un máximo a ojo —un `max-height` inventado o recorta el panel o hace
+   que la animación tarde de más cuando el contenido es corto—.
+
+   El hijo necesita `overflow: hidden` propio: sin él, el contenido rebosa la
+   fila de cero y se ve entero desde el primer fotograma.
+
+   Con `prefers-reduced-motion` el bloque global de más abajo lo deja en su
+   estado final, que es exactamente lo que se quiere: abierto, sin recorrido. */
+@keyframes desplegar-panel {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+.animate-desplegar-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: desplegar-panel 260ms cubic-bezier(0.22, 0.85, 0.28, 1);
+}
+
+.animate-desplegar-panel > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Un menú flotante que se abre desde su botón: entra escalando y subiendo un
+   poco, no de golpe. El `transform-origin` lo pone quien lo usa (`origin-top-right`).
+   Con `prefers-reduced-motion` el bloque global lo deja en su estado final. */
+@keyframes desplegar-menu {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-desplegar-menu {
+  animation: desplegar-menu 160ms cubic-bezier(0.22, 0.85, 0.28, 1);
+}
+
+/* Los tres puntos del paso en curso del asistente (FlujoDePensamiento).
+
+   `steps(4)` en vez de una transición continua: los puntos aparecen de uno en
+   uno, como si se estuvieran escribiendo. Con un desvanecido se lee como algo
+   que parpadea, no como algo que avanza. */
+@keyframes puntos-suspensivos {
+  from {
+    transform: translateX(-1em);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-puntos-suspensivos {
+  animation: puntos-suspensivos 1.2s steps(4) infinite;
+}
+
+/* La cara de PRAX (atoms/PraxAvatar). Viven aquí y no en un `<style>` dentro
+   del componente: un `<style>` no es hijo válido de un `<span>` y reventaba la
+   hidratación. El bloque global de `prefers-reduced-motion` de aquí abajo las
+   apaga todas; lo que va por SMIL lo apaga el propio componente.
+
+   - `prax-respirar`: flota y respira a la vez —sube estirándose un poco y baja
+     aplastándose—, que es lo que separa un cuerpo de un recorte que sube y baja.
+   - `prax-sombra`: la sombra del suelo, que se encoge y aclara cuando sube.
+   - `prax-halo`: el resplandor de detrás, que late más deprisa pensando.
+   - `prax-reflejo`: la banda de luz que cruza el cuerpo mientras piensa.
+   - `prax-chispa`: las que saltan al contestar. */
+@keyframes prax-respirar {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-3.5px) scale(0.985, 1.018);
+  }
+}
+@keyframes prax-sombra {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(0.78);
+    opacity: 0.3;
+  }
+}
+@keyframes prax-halo {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.8;
+  }
+}
+@keyframes prax-reflejo {
+  0% {
+    transform: translateX(-90px) skewX(-18deg);
+  }
+  60%,
+  100% {
+    transform: translateX(110px) skewX(-18deg);
+  }
+}
+@keyframes prax-chispa {
+  0% {
+    transform: scale(0) rotate(0deg);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1) rotate(45deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0) rotate(90deg);
+    opacity: 0;
+  }
+}
+@keyframes prax-eye-wobble {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─── Arrastre del tablero ──────────────────────────────────────────────
+
+   Mientras una tarjeta o una columna viaja, el gesto vale para **toda** la
+   pantalla: el puntero pasa por encima de columnas, del lienzo y de la propia
+   cabecera, y en cualquiera de esos sitios tiene que seguir diciendo lo mismo.
+   Por eso el estado se marca en el `<body>` y no en el elemento arrastrado.
+
+   `user-select: none` no es cosmético: sin él, mover el puntero con el botón
+   pulsado selecciona el texto de todo lo que va tocando por el camino, y el
+   tablero termina el arrastre teñido de azul de selección. */
+body.arrastrando-en-tablero {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* El fantasma que sigue al puntero.
+
+   ⚠️ Va en un hijo del nodo que se traslada, y esto **no** se puede simplificar:
+   el `transform` del padre se reescribe en cada fotograma con la posición del
+   puntero, así que cualquier escala o giro puesto ahí se perdería en el primer
+   movimiento. Separando los dos, uno se ocupa de dónde está y el otro de cómo
+   se levanta.
+
+   El giro es de grado y medio. Más se lee como un naipe y distrae; menos no se
+   distingue de estar plano, y lo que se busca es exactamente eso: que la pieza
+   parezca despegada del tablero y sostenida por la mano. */
+@keyframes alzar-pieza {
+  from {
+    transform: scale(1) rotate(0deg);
+  }
+  to {
+    transform: scale(1.03) rotate(1.5deg);
+  }
+}
+
+.fantasma-alzado {
+  animation: alzar-pieza 160ms cubic-bezier(0.22, 0.85, 0.28, 1) forwards;
+  transform-origin: 30% 30%;
+}
+
+/* Oculta la barra de scroll sin perder el desplazamiento.
+   Para tiras horizontales (pestañas, lienzos) donde la barra estorba más de lo
+   que informa. */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Barra de scroll fina y discreta, para cuando esconderla miente.
+
+   Una columna del tablero con veinte tareas y `scrollbar-none` se ve igual que
+   una con cinco: no hay ninguna pista de que haya más debajo. Aquí la barra sí
+   informa —el tamaño del pulgar dice cuánto queda— pero ocupa 6 px y va en un
+   gris que no compite con las tarjetas.
+
+   El track es transparente a propósito: un carril con fondo dibuja una línea
+   vertical permanente en el borde de la columna, que es justo el ruido que hizo
+   esconder la barra la primera vez. Al pasar por encima el pulgar se refuerza,
+   así que se puede agarrar cuando se busca.
+
+   `scrollbar-gutter: stable` reserva el hueco siempre: sin él, la barra aparece
+   al llenarse la columna y empuja las tarjetas 6 px a la izquierda de golpe. */
+.scrollbar-slim {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+  scrollbar-gutter: stable;
+}
+.scrollbar-slim::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scrollbar-slim::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-slim::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--radius-full);
+}
+.scrollbar-slim:hover::-webkit-scrollbar-thumb {
+  background: var(--color-text-disabled);
+}
+
+/* La barra del historial del chat, en el mismo tono `#131312` que el fondo del
+   compositor: se funde con la conversación y solo se insinúa al pasar por
+   encima. El track transparente evita la línea vertical permanente en el borde. */
+.scrollbar-chat {
+  scrollbar-width: thin;
+  scrollbar-color: #131312 transparent;
+}
+.scrollbar-chat::-webkit-scrollbar {
+  width: 8px;
+}
+.scrollbar-chat::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-chat::-webkit-scrollbar-thumb {
+  background: #131312;
+  border-radius: var(--radius-full);
+}
+.scrollbar-chat:hover::-webkit-scrollbar-thumb {
+  background: #1f1e1c;
+}
+
+/* La barra de progreso del reproductor de vídeo del chat.
+
+   Un `input[type=range]` nativo dibuja un pulgar de 16 px que sobre una barra
+   de 3 px se ve como una pelota pegada a un hilo. Aquí se reduce a un punto de
+   9 px y se le quita el carril propio: el relleno lo pinta el `background` en
+   línea del elemento, que es lo que ya conoce el progreso.
+
+   ⚠️ **Los colores van fijos y no por token**: esta barra vive **siempre**
+   sobre el vídeo, que es negro en los dos temas. Un token de texto se
+   invertiría con el tema y desaparecería en uno de los dos — que es justo lo
+   que pasaba. */
+.barra-de-video {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  border-radius: var(--radius-full);
+}
+.barra-de-video::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  /* Sin borde no se ve sobre un fotograma claro. */
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+}
+.barra-de-video::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+}
+.barra-de-video::-moz-range-track {
+  background: transparent;
+}
+
+/* ─────────────────────────── Avisos emergentes ───────────────────────────
+ *
+ * `sileo` trae su propia paleta de estados en `oklch` y la declara en `:root` al
+ * importarse. Aquí se reata a la de PRAXIS para que el punto de un aviso de
+ * error sea **el mismo rojo** que el de un formulario, y no un rojo parecido: dos
+ * rojos casi iguales en la misma pantalla se leen como un descuido.
+ *
+ * ⚠️ Van fuera de `@theme` a propósito, igual que el bloque de tema claro: estas
+ * no son variables de Tailwind —nadie escribe `text-sileo-state-error`— sino
+ * variables CSS que consume una librería. Metidas en `@theme`, Tailwind las
+ * recortaría por no encontrar ninguna clase que las use (la trampa del `@theme
+ * static` que explica el aviso de arriba).
+ *
+ * ⚠️ Y se apuntan a `var(--color-…)`, no a un literal. Esas variables ya cambian
+ * solas con `data-theme`, así que los avisos siguen al tema sin necesidad de un
+ * segundo bloque aquí abajo. Copiar los valores obligaría a mantener dos
+ * paletas y a acordarse de las dos.
+ *
+ * `loading` no se usa —ese estado de sileo deja la tarjeta sin poder
+ * descartarse— pero se ata igual: si alguien lo estrena, que ya salga del tema.
+ *
+ * ⚠️ **El selector es `:root:root`, y la repetición no es un error.** `sileo`
+ * declara las suyas en `:root` y **las inyecta en tiempo de ejecución**: crea un
+ * `<style>` y lo cuelga del `<head>` al importarse el módulo, o sea **después**
+ * de esta hoja. Con la misma especificidad gana la última, así que un `:root` a
+ * secas aquí perdería siempre y estas líneas no harían absolutamente nada —sin
+ * error, sin aviso, con los colores de serie—. Repetir el selector sube la
+ * especificidad y el orden deja de importar.
+ */
+:root:root {
+  --sileo-state-success: var(--color-success);
+  --sileo-state-error: var(--color-error);
+  --sileo-state-warning: var(--color-warning);
+  --sileo-state-info: var(--color-primary);
+  --sileo-state-action: var(--color-primary);
+  --sileo-state-loading: var(--color-text-secondary);
+
+  /* Algo más ancha que los 350 px de serie: los avisos llevan nombres de
+     persona y de proyecto entre comillas, y a 350 px la frase se parte en tres
+     líneas. Pero nunca más que la pantalla: en un teléfono de 360 px, 380 de
+     tarjeta más el margen se salían por el lado. */
+  --sileo-width: min(380px, calc(100vw - 24px));
+}
+
+/* ── Avisos: desbordes de `sileo` ──────────────────────────────────────────
+ *
+ * Tres correcciones sobre su hoja, y las tres son desbordes reales.
+ *
+ * ⚠️ **Los selectores repiten un atributo a propósito.** `sileo` inyecta su CSS
+ * en tiempo de ejecución —crea un `<style>` y lo cuelga del `<head>` al
+ * importarse—, o sea **después** de esta hoja. A igual especificidad gana la
+ * última, así que copiar su selector tal cual aquí no haría nada. Añadiendo
+ * `[data-position]` —que el contenedor siempre lleva— se sube un escalón y el
+ * orden deja de importar.
+ */
+
+/* 1. La tarjeta necesita un borde sutil para destacar en fondos planos
+ * y el botón se comía el ancho de la tarjeta.
+ *
+ * `[data-sileo-button]` es `display: flex` y vive como hijo de bloque dentro de
+ * la descripción, así que se estiraba al 100 %: una píldora de borde a borde que
+ * parecía salirse de la tarjeta. Con `max-content` mide lo que mide su texto. */
+[data-sileo-viewport][data-position] [data-sileo-toast] {
+  /* Se elimina el borde y box-shadow rectangular. La sombra la pone el contenedor
+     padre, para no ser recortada por el threshold alpha del filtro gooey del SVG. */
+  overflow: visible !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 10px 30px rgba(255, 255, 255, 0.08))
+    drop-shadow(0 0 1px rgba(255, 255, 255, 0.15));
+}
+
+[data-sileo-viewport][data-position] [data-sileo-button] {
+  width: max-content;
+  max-width: 100%;
+}
+
+/* 2. El texto largo se salía de la píldora.
+ *
+ * La descripción lleva `padding: 1rem` y `width: 100%` sin `border-box`, así que
+ * el relleno se sumaba al ancho y las dos últimas letras de cada línea quedaban
+ * fuera. Y sin `overflow-wrap`, una palabra sin espacios —una URL pegada, un
+ * nombre de archivo largo— no se parte y desborda entera. */
+[data-sileo-viewport][data-position] [data-sileo-description] {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+/* 2b. Y no crece sin fin. Los nombres largos ya se recortan al montar la
+ * frase (`acortarNombres` en `LiveNotices`); esto es la red por si un texto
+ * llega largo por otro camino. Se recorta el **texto** (`LiveNotices` lo
+ * envuelve en `[data-aviso-texto]`), no la descripción entera: dentro va
+ * también el botón «Ver», que tiene que seguir a la vista. */
+[data-sileo-viewport][data-position] [data-sileo-description] > [data-aviso-texto] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+}
+
+/* 3. La descripción y título blancos en modo oscuro con su sombra respectiva. */
+[data-sileo-viewport][data-position] [data-sileo-title],
+[data-sileo-viewport][data-position] [data-sileo-description] {
+  color: #ffffff !important;
+}
+
+[data-sileo-viewport][data-position] [data-sileo-svg] {
+  overflow: visible !important;
+}
+
+/* 4. La tarjeta, con los colores de la aplicación en tema claro.
+ *
+ * `sileo` pinta el cuerpo y la píldora con su propio blanco casi puro, que sobre
+ * el fondo claro de PRAXIS no se distingue del lienzo. Se atan a `surface` y el
+ * relieve lo pone una sombra sobre el SVG entero —no sobre el contenedor— porque
+ * la tarjeta no es un rectángulo: es una forma con muesca, y una `box-shadow`
+ * dibujaría la caja que la contiene en vez de su silueta.
+ *
+ * ⚠️ **El `!important` no sobra.** `fill` viaja como atributo de presentación en
+ * el propio SVG, y el truco de especificidad de arriba no gana contra eso; con
+ * `!important` sí. En tema oscuro no hace falta ninguna de las tres: los tonos
+ * de `sileo` ya son los del fondo. */
+:root[data-theme="light"] [data-sileo-viewport][data-position] [data-sileo-pill],
+:root[data-theme="light"] [data-sileo-viewport][data-position] [data-sileo-body] {
+  fill: var(--color-surface) !important;
+}
+
+:root[data-theme="light"] [data-sileo-viewport][data-position] [data-sileo-toast] {
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.25)) drop-shadow(0 0 1px rgba(0, 0, 0, 0.35));
+}
+
+:root[data-theme="light"] [data-sileo-viewport][data-position] [data-sileo-title],
+:root[data-theme="light"] [data-sileo-viewport][data-position] [data-sileo-description] {
+  color: #000000 !important;
+}
+
+.arrastrando-en-tablero {
+  touch-action: none !important;
+}
+
+/* ============================================================
+   PRAX — propuestas (D12 de docs/PLAN-PRAX-SEMIAGENTICO.md)
+
+   `prax-entrada`: cada tarjeta llega con un fundido y un desplazamiento corto;
+   el retraso lo pone la tarjeta según su posición, así que varias llegan
+   escalonadas en vez de aparecer de golpe.
+
+   `prax-aceptada`: al aceptar, el borde **recorre** un degradado de morado a
+   verde y se queda en verde. Es un borde de dos fondos —el de dentro es la
+   superficie, el de fuera el degradado— porque `border-color` no admite
+   degradados.
+
+   Sin movimiento para quien lo pide al sistema: las dos animaciones se quedan
+   en su estado final.
+   ============================================================ */
+@keyframes prax-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes prax-borde {
+  from {
+    background-position: 0 0, 100% 0;
+  }
+  to {
+    background-position: 0 0, 0 0;
+  }
+}
+
+.prax-entrada {
+  animation: prax-entrada 320ms ease-out both;
+}
+
+.prax-aceptada {
+  border-color: transparent !important;
+  background: linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    linear-gradient(
+      90deg,
+      var(--color-success) 0%,
+      var(--color-success) 45%,
+      var(--color-primary) 55%,
+      var(--color-primary) 100%
+    )
+    border-box;
+  background-size: 100% 100%, 220% 100%;
+  animation: prax-borde 900ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prax-entrada,
+  .prax-aceptada {
+    animation: none;
+  }
+  .prax-aceptada {
+    background-position: 0 0, 0 0;
+  }
+}
+
+/* ============================================================
+   PRAX — pensamiento (organisms/AssistantChat/Pensamiento.tsx)
+
+   `prax-brillo`: un reflejo que recorre el texto del paso en curso, como el
+   «Thinking…» de los chats de IA. Es un degradado recortado al texto: el color
+   base es el secundario y el reflejo, el primario, así que respeta el tema.
+
+   `prax-paso-entra`: cada paso nuevo entra con un fundido y un desplazamiento
+   corto, para que la lista crezca en vez de saltar.
+   ============================================================ */
+@keyframes prax-brillo {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.prax-brillo {
+  background: linear-gradient(
+      90deg,
+      var(--color-text-secondary) 0%,
+      var(--color-text-secondary) 35%,
+      var(--color-text-primary) 50%,
+      var(--color-text-secondary) 65%,
+      var(--color-text-secondary) 100%
+    )
+    0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: prax-brillo 1.8s linear infinite;
+}
+
+@keyframes prax-paso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.prax-paso-entra {
+  animation: prax-paso-entra 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prax-brillo {
+    animation: none;
+    color: var(--color-text-primary);
+    background: none;
+  }
+  .prax-paso-entra {
+    animation: none;
+  }
+}
+
+/* ── Móvil: zonas seguras (docs/PLAN-MOVIL.md, M0) ───────────────────────
+   Con `viewport-fit=cover` la página se dibuja también bajo el notch y la
+   barra de inicio del teléfono; estas utilidades devuelven ese hueco a lo que
+   tiene que quedar fuera. `env()` vale 0 en escritorio y en cualquier pantalla
+   sin muescas, así que usarlas no cambia nada fuera de un teléfono. */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@utility pl-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+@utility pr-safe {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* ── Móvil: la pantalla que entra (D9 de docs/PLAN-MOVIL.md) ──────────────
+   Adelante entra desde la derecha; atrás, desde la izquierda. Corto y con
+   poco recorrido: es para que se lea como una pila, no para lucirse. Solo en
+   móvil y solo si no se pidió menos movimiento: en escritorio la clase está
+   puesta y no hace nada (I1). El `to` deja `transform: none` para que, al
+   terminar, nada de dentro tenga un bloque contenedor nuevo para lo `fixed`. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .pantalla-entra-adelante {
+    animation: pantalla-entra-adelante 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .pantalla-entra-atras {
+    animation: pantalla-entra-atras 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes pantalla-entra-adelante {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pantalla-entra-atras {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Móvil: las dos barras de la app (registro de M8 en docs/PLAN-MOVIL.md) ──
+   El icono de la pestaña que se activa da un pequeño salto, la insignia entra
+   con un rebote cuando cambia su número y el título de arriba se funde al
+   cambiar de pantalla. Las clases solo las ponen componentes `md:hidden`, y
+   con menos movimiento pedido no anima nada. */
+@media (prefers-reduced-motion: no-preference) {
+  .pestana-salta {
+    animation: pestana-salta 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .insignia-entra {
+    animation: insignia-entra 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .titulo-entra {
+    animation: titulo-entra 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes pestana-salta {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18) translateY(-2px);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes insignia-entra {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes titulo-entra {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
