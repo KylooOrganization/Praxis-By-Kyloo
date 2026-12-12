@@ -21,6 +21,8 @@ RUN pnpm build
 FROM build AS runtime
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
+# Next reescribe su caché de prerender mientras sirve: sin permiso, cada petición deja un `EACCES`.
+RUN chown -R node:node .next
 USER node
 EXPOSE 8081
 CMD ["sh", "-c", "node_modules/.bin/next start --hostname 0.0.0.0 --port ${PORT:-8081}"]

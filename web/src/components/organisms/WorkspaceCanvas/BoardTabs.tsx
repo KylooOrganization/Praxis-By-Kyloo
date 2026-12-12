@@ -36,7 +36,7 @@ export function BoardTabs({ boards, activeId, onCambiar, tareasPorTablero }: Boa
     <div
       role="tablist"
       aria-label="Tableros del espacio"
-      className="scrollbar-none flex min-w-0 items-center gap-0.5 overflow-x-auto"
+      className="scrollbar-none flex min-w-0 items-center gap-0.5 overflow-x-auto sm:flex-wrap sm:overflow-visible"
     >
       {boards.map((board) => {
         const activo = board.id === activeId;

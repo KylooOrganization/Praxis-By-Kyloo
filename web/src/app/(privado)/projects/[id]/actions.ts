@@ -520,8 +520,9 @@ export async function createBoardAction(
   const invalid = validateBoard(name);
   if (invalid) return { error: invalid, savedName: null };
 
+  let created: Board;
   try {
-    const created = await api.post<Board>(`/workspaces/${workspaceId}/boards`, { name });
+    created = await api.post<Board>(`/workspaces/${workspaceId}/boards`, { name });
     if (!created?.id || created.name !== name) {
       return { error: 'El servidor no guardó el tablero.', savedName: null };
     }
@@ -530,7 +531,7 @@ export async function createBoardAction(
   }
 
   revalidateProject(projectId);
-  return { error: null, savedName: name };
+  return { error: null, savedName: name, createdId: created.id };
 }
 
 /**
@@ -1702,8 +1703,18 @@ export async function previewDeEnlaceAction(url: string): Promise<LinkPreview | 
 
 /* ─── Utilidades ────────────────────────────────────────────────────── */
 
+/** La API escribe sus mensajes en inglés; los choques de nombre se dicen aquí en español. */
+const NOMBRE_REPETIDO: Record<string, string> = {
+  BOARD_NAME_TAKEN: 'Ya hay un tablero con ese nombre en este proyecto.',
+  LABEL_NAME_TAKEN: 'Ya hay una etiqueta con ese nombre.',
+  FIELD_NAME_TAKEN: 'Ya hay un campo con ese nombre.',
+  ALREADY_EXISTS: 'Ya existe uno con ese nombre.',
+};
+
 function describe(error: unknown, fallback: string): string {
   if (error instanceof ApiError) {
+    const repetido = NOMBRE_REPETIDO[error.code];
+    if (repetido) return repetido;
     if (error.status === 403) {
       /* ⚠️ **No todos los 403 son de permisos.** Un proyecto suspendido y un
          equipo sin asientos también responden 403, traen su propio `code` y su
