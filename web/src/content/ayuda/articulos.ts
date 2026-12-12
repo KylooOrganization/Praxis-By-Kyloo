@@ -396,29 +396,41 @@ export const ARTICULOS: Articulo[] = [
   {
     slug: 'sesion-y-seguridad',
     categoria: 'Tu cuenta',
-    titulo: 'Sesión y seguridad',
-    resumen: 'Registro, verificación del correo, cerrar sesión y borrar la cuenta.',
+    titulo: 'Tu cuenta Kyloo, sesiones y seguridad',
+    resumen: 'Gestionar tu cuenta en Kyloo Accounts, cerrar sesiones y borrar tu cuenta.',
+    irA: { etiqueta: 'Gestionar mi cuenta Kyloo', href: 'https://accounts.kyloo.com.mx/cuenta' },
     bloques: [
-      { tipo: 'h2', texto: 'Registro y entrada' },
+      {
+        tipo: 'p',
+        texto:
+          'Entras a Praxis con tu **cuenta Kyloo**, la misma para todos los productos de Kyloo. Todo lo que tiene que ver con cómo entras se gestiona en Kyloo Accounts, con el botón de arriba.',
+      },
+      { tipo: 'h2', texto: 'Qué puedes hacer en Kyloo Accounts' },
       {
         tipo: 'lista',
         items: [
-          'Al registrarte con correo y contraseña **no entras directamente**: te enviamos un correo para confirmar que el buzón es tuyo, y hasta entonces el acceso responde que falta verificar.',
-          'También puedes entrar **con Google**; en ese caso el correo ya viene confirmado.',
-          'Si ya existe una cuenta con ese correo y contraseña, entra con tu contraseña antes de vincular Google.',
+          'Ver en qué **dispositivos** está abierta tu cuenta Kyloo y cerrar los que no reconozcas.',
+          'Crear un **passkey** y activar la **verificación en dos pasos**.',
+          'Ver las **apps conectadas** y tu **actividad reciente**.',
+          '**Descargar tus datos** o eliminar tu cuenta Kyloo.',
         ],
       },
       { tipo: 'h2', texto: 'Cerrar sesión' },
       {
         tipo: 'p',
         texto:
-          'Está en tu perfil: «Cerrar sesión». Se cierra en este navegador y puedes volver a entrar cuando quieras. La sesión se renueva sola mientras la usas.',
+          'En Praxis está en tu perfil: «Cerrar sesión». Se cierra en este navegador. La sesión se renueva sola mientras la usas.',
+      },
+      {
+        tipo: 'aviso',
+        texto:
+          'La sesión de Praxis y la de Kyloo son **distintas**: cerrar una sesión en Kyloo Accounts no cierra la de Praxis que ya estaba abierta en ese dispositivo.',
       },
       { tipo: 'h2', texto: 'Eliminar la cuenta' },
       {
         tipo: 'aviso',
         texto:
-          'Es lo **único que no se deshace**. Pierdes el acceso a tus proyectos; lo que hayas escrito sigue ahí, sin tu nombre. Para confirmarlo tienes que escribir tu correo exacto.',
+          'Es lo **único que no se deshace**. Pierdes el acceso a tus proyectos; lo que hayas escrito sigue ahí, sin tu nombre.',
       },
     ],
   },
