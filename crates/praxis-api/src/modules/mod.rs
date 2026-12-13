@@ -5,6 +5,7 @@ pub mod documents;
 pub mod images;
 pub mod invitations;
 pub mod kyloo_oauth;
+pub mod markdown;
 pub mod mcp;
 pub mod notifications;
 pub mod organizations;

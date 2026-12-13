@@ -18,6 +18,7 @@ use tower::ServiceExt;
 use crate::{
     auth::AuthUser,
     error::{ApiError, ApiResult},
+    modules::markdown::markdown_to_doc,
     state::AppState,
 };
 
@@ -550,75 +551,6 @@ async fn run_tool(state: &AppState, bearer: &str, name: &str, a: &Value) -> Resu
         "list_notifications" => call(state, bearer, M::GET, "/me/notifications", None).await,
         _ => Err(format!("Unknown tool: {name}")),
     }
-}
-
-/// Markdown mínimo → documento ProseMirror: títulos, listas, código y párrafos.
-pub fn markdown_to_doc(md: &str) -> Value {
-    fn text(t: &str) -> Vec<Value> {
-        if t.is_empty() {
-            vec![]
-        } else {
-            vec![json!({ "type": "text", "text": t })]
-        }
-    }
-    let mut blocks: Vec<Value> = vec![];
-    let mut bullets: Vec<Value> = vec![];
-    let mut ordered: Vec<Value> = vec![];
-    let mut code: Option<Vec<String>> = None;
-    let flush = |blocks: &mut Vec<Value>, bullets: &mut Vec<Value>, ordered: &mut Vec<Value>| {
-        if !bullets.is_empty() {
-            blocks.push(json!({ "type": "bulletList", "content": std::mem::take(bullets) }));
-        }
-        if !ordered.is_empty() {
-            blocks.push(json!({ "type": "orderedList", "content": std::mem::take(ordered) }));
-        }
-    };
-    let item = |t: &str| json!({ "type": "listItem", "content": [{ "type": "paragraph", "content": text(t) }] });
-    for line in md.lines() {
-        if let Some(buf) = code.as_mut() {
-            if line.trim_start().starts_with("```") {
-                blocks.push(json!({ "type": "codeBlock", "content": text(&buf.join("\n")) }));
-                code = None;
-            } else {
-                buf.push(line.to_string());
-            }
-            continue;
-        }
-        let trimmed = line.trim();
-        if trimmed.starts_with("```") {
-            flush(&mut blocks, &mut bullets, &mut ordered);
-            code = Some(vec![]);
-        } else if let Some(rest) = trimmed
-            .strip_prefix("- ")
-            .or_else(|| trimmed.strip_prefix("* "))
-        {
-            if !ordered.is_empty() {
-                flush(&mut blocks, &mut bullets, &mut ordered);
-            }
-            bullets.push(item(rest));
-        } else if trimmed
-            .split_once(". ")
-            .is_some_and(|(n, _)| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
-        {
-            if !bullets.is_empty() {
-                flush(&mut blocks, &mut bullets, &mut ordered);
-            }
-            ordered.push(item(trimmed.split_once(". ").map(|x| x.1).unwrap_or("")));
-        } else {
-            flush(&mut blocks, &mut bullets, &mut ordered);
-            let level = trimmed.chars().take_while(|c| *c == '#').count();
-            if (1..=3).contains(&level) && trimmed.chars().nth(level) == Some(' ') {
-                blocks.push(json!({ "type": "heading", "attrs": { "level": level }, "content": text(trimmed[level + 1..].trim()) }));
-            } else if !trimmed.is_empty() {
-                blocks.push(json!({ "type": "paragraph", "content": text(trimmed) }));
-            }
-        }
-    }
-    flush(&mut blocks, &mut bullets, &mut ordered);
-    if let Some(buf) = code {
-        blocks.push(json!({ "type": "codeBlock", "content": text(&buf.join("\n")) }));
-    }
-    json!({ "type": "doc", "content": blocks })
 }
 
 fn rpc_error(id: Value, code: i64, message: &str) -> Value {

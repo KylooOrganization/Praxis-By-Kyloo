@@ -30,4 +30,5 @@ Acceso por enlace `none|view|edit` en `/d/<id>`. No hay edición simultánea.
 ## MCP
 
 `POST /api/mcp` (JSON-RPC), 30 herramientas. Cada una llama al propio router con el token de quien pregunta, así
-que hereda sus permisos. Crear tokens exige que el espacio tenga `mcpEnabled`; apagarlo corta los existentes (403).
+que hereda sus permisos. `create_document` y `update_document` convierten el Markdown a JSON de TipTap en
+`modules/markdown.rs` (CommonMark con tablas, casillas, tachado y avisos; `==resaltado==` y tarjetas `[card](url)`). Crear tokens exige que el espacio tenga `mcpEnabled`; apagarlo corta los existentes (403).
