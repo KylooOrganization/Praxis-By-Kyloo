@@ -74,15 +74,18 @@ export const TASK_INITIAL_STATE: TaskState = { error: null, done: null };
 /**
  * Estado del borrado de un proyecto.
  *
- * Solo lleva error: cuando sale bien, la acción **redirige** a la lista, así que
- * no hay ninguna pantalla que pueda leer un `done`. La página que confirmó el
- * borrado deja de existir.
+ * `done` es `true` cuando el servidor confirmó el borrado. La acción **no
+ * redirige ni revalida**: lo hace el cliente. Un `redirect()` o un
+ * `revalidatePath()` dentro de la acción obligan a Next a renderizar páginas
+ * dentro de la misma respuesta POST, y la ruta del proyecto —ya borrado— acababa
+ * en un 500 «Server Components render» aunque el borrado sí se hubiera hecho.
  */
 export interface DeleteProjectState {
   error: string | null;
+  done: boolean;
 }
 
-export const DELETE_PROJECT_INITIAL_STATE: DeleteProjectState = { error: null };
+export const DELETE_PROJECT_INITIAL_STATE: DeleteProjectState = { error: null, done: false };
 
 /**
  * Estado de la edición en línea del nombre y la descripción.

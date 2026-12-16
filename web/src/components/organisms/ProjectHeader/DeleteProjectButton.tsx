@@ -7,6 +7,7 @@ import {
 } from '@/app/(privado)/projects/[id]/actions';
 import { DELETE_PROJECT_INITIAL_STATE } from '@/lib/projects/action-state';
 import { Button, Input, useAccion } from '@praxis/commons';
+import { useRouter } from 'next/navigation';
 import { useEffect, useId, useState, useTransition } from 'react';
 
 export interface DeleteProjectButtonProps {
@@ -71,6 +72,14 @@ export function DeleteProjectButton({
   const [counting, startCounting] = useTransition();
 
   const [state, formAction, pending] = useAccion(deleteProjectAction, DELETE_PROJECT_INITIAL_STATE);
+
+  const router = useRouter();
+
+  /* El borrado salió bien: la página del proyecto ya no existe, así que se sale
+     a la lista desde el cliente (ver `deleteProjectAction`). */
+  useEffect(() => {
+    if (state.done) router.replace('/projects');
+  }, [state.done, router]);
 
   const confirmId = useId();
   const canDelete = confirmation.trim() === projectName;

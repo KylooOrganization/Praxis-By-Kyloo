@@ -71,10 +71,12 @@ export function TaskDocuments({
   const cargarEspacios = useCallback(() => {
     if (espacios) return;
     api
-      .get<{ workspaces?: (EspacioDeDocumentos & { kind?: string })[] }>(`/projects/${projectId}`)
-      .then((p) =>
+      /* ⚠️ `GET /projects/:id` no trae los espacios: están en `/workspaces`. Pedirlos
+         al detalle devolvía siempre una lista vacía y el selector salía sin nada. */
+      .get<(EspacioDeDocumentos & { kind?: string })[]>(`/projects/${projectId}/workspaces`)
+      .then((workspaces) =>
         setEspacios(
-          (p.workspaces ?? [])
+          (workspaces ?? [])
             .filter((w) => w.kind === 'DOCUMENTS')
             .map((w) => ({ id: w.id, name: w.name, documents: w.documents ?? [] })),
         ),

@@ -137,12 +137,16 @@ export async function projectInventoryAction(projectId: string): Promise<Project
   const api = await requireApi();
   if (!api) return { tasks: null, pendingInvitations: null };
 
-  const project = await api.get<ProjectDetail>(`/projects/${projectId}`).catch(() => null);
-  if (!project) return { tasks: null, pendingInvitations: null };
+  /* ⚠️ `GET /projects/:id` **no trae los espacios**: se piden aparte, como hace la
+     página. Antes se leía `project.workspaces` de esa respuesta, era `undefined`
+     y la acción reventaba al abrir el panel de borrado —en producción, como un
+     «Server Components render» sin más detalle—. */
+  const workspaces = await api
+    .get<Workspace[]>(`/projects/${projectId}/workspaces`)
+    .catch(() => null);
+  if (!workspaces) return { tasks: null, pendingInvitations: null };
 
-  const boardIds = project.workspaces.flatMap((workspace) =>
-    workspace.boards.map((board) => board.id),
-  );
+  const boardIds = workspaces.flatMap((workspace) => (workspace.boards ?? []).map((board) => board.id));
 
   const [taskTotals, invitations] = await Promise.all([
     Promise.all(
@@ -177,26 +181,27 @@ export async function projectInventoryAction(projectId: string): Promise<Project
  * `ON DELETE CASCADE` no llega. Verificado contando filas antes y después.
  *
  * Tras borrar **hay que salir**: la página del proyecto acaba de dejar de
- * existir, así que la acción redirige a la lista en vez de devolver un estado
- * que nadie podría leer.
+ * existir. La acción devuelve `done` y es el cliente quien navega a la lista.
  */
 export async function deleteProjectAction(
   _prev: DeleteProjectState,
   formData: FormData,
 ): Promise<DeleteProjectState> {
   const api = await requireApi();
-  if (!api) return { error: 'Tu sesión ha caducado. Vuelve a iniciar sesión.' };
+  if (!api) return { error: 'Tu sesión ha caducado. Vuelve a iniciar sesión.', done: false };
 
   const projectId = String(formData.get('projectId') ?? '');
 
   try {
     await api.delete(`/projects/${projectId}`);
   } catch (error) {
-    return { error: describe(error, 'No se pudo eliminar el proyecto.') };
+    return { error: describe(error, 'No se pudo eliminar el proyecto.'), done: false };
   }
 
-  revalidatePath('/projects');
-  redirect('/projects');
+  /* ⚠️ Ni `redirect()` ni `revalidatePath()` aquí: ambos hacen que Next renderice
+     páginas dentro de esta misma respuesta, y la del proyecto ya no existe. El
+     cliente navega a la lista al ver `done`. */
+  return { error: null, done: true };
 }
 
 /**

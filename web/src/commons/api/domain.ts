@@ -516,7 +516,7 @@ export interface Workspace {
   projectId: string;
   createdAt: string;
   updatedAt: string;
-  /** `GET /projects/:id` los trae embebidos, con sus columnas. */
+  /** `GET /projects/:id/workspaces` los trae embebidos, con sus columnas. */
   boards: Board[];
   /**
    * Los documentos del espacio, **sin contenido** (`docs/PLAN-DOCUMENTOS.md`).
@@ -1010,7 +1010,10 @@ export interface MyInvitation {
   createdAt: string;
 }
 
-/** `GET /api/projects/:id` — trae espacios y roles embebidos. */
+/**
+ * El proyecto con sus espacios. ⚠️ `GET /api/projects/:id` **no** los trae: se componen
+ * con `GET /api/projects/:id/workspaces` (lo hace `projects/[id]/page.tsx`).
+ */
 export interface ProjectDetail extends Project {
   workspaces: Workspace[];
 }

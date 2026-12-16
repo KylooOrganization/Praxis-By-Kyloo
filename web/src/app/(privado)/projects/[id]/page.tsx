@@ -343,8 +343,9 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
   const boardOfTask =
     task && !board
       ? await api
-          .get<Task>(`/tasks/${task}`)
-          .then((found) => found.boardId)
+          /* ⚠️ `GET /tasks/:id` devuelve `{ task, checklist, … }`, no la tarea suelta. */
+          .get<{ task: Task }>(`/tasks/${task}`)
+          .then((found) => found.task.boardId)
           .catch(() => undefined)
       : undefined;
 

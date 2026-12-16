@@ -35,7 +35,13 @@ export default async function TareaPage({ params }: PageProps) {
 
   /* Un 403 —la tarea es de un proyecto que no puedes ver— y un 404 acaban igual:
      para ti esa tarea no existe. Distinguirlos confirmaría que existe. */
-  const tarea = await api.get<Task>(`/tasks/${taskId}`).catch(() => null);
+  /* ⚠️ `GET /tasks/:id` devuelve `{ task, checklist, … }`: la tarea va en `.task`. Leer
+     `projectId` de la respuesta tal cual daba `undefined` y redirigía a
+     `/projects/undefined?task=undefined`. */
+  const tarea = await api
+    .get<{ task: Task }>(`/tasks/${taskId}`)
+    .then((detalle) => detalle.task)
+    .catch(() => null);
   if (!tarea) return notFound();
 
   /**
